@@ -1,30 +1,20 @@
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/accffc0a-394f-4f54-a526-d6e3e45ee2d6" height="160" alt="EduRevise AI Logo" />
-</p>
-
 <h2 align="center"><b>⚡ EduRevise AI – Your Smart Revision Buddy 🚀</b></h2>
 <p align="center">An AI-powered assistant that transforms static PDFs into an interactive learning journey.<br/>
 Generate quizzes, chat with an AI tutor, track progress, and get video recommendations — all in one place.</p>
 
----
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/accffc0a-394f-4f54-a526-d6e3e45ee2d6" height="160" alt="EduRevise AI Logo" />
+</p>
 
 <p align="center">
-  <!-- Frontend -->
+  <!-- Tech Stacks -->
   <img src="https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js" />
   <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="TailwindCSS" />
   <img src="https://img.shields.io/badge/shadcn%2Fui-0F172A?style=for-the-badge" alt="shadcn/ui" />
-</p>
-
-<p align="center">
-  <!-- Backend & DB -->
   <img src="https://img.shields.io/badge/Next.js%20API%20Routes-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Next.js API Routes" />
   <img src="https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB" />
   <img src="https://img.shields.io/badge/Local_File_System-6B7280?style=for-the-badge" alt="Local File Storage" />
-</p>
-
-<p align="center">
-  <!-- AI/ML -->
   <img src="https://img.shields.io/badge/Google%20Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Google Gemini" />
 </p>
 
