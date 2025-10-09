@@ -1,5 +1,7 @@
 # EduRevise AI 🚀
 
+<img width="1900" height="849" alt="image" src="https://github.com/user-attachments/assets/accffc0a-394f-4f54-a526-d6e3e45ee2d6" />
+
 An intelligent, AI-powered revision assistant for students. EduRevise AI transforms static PDF coursebooks into an interactive learning experience by generating quizzes, providing a chat-based learning companion, and tracking student progress.
 
 ## ✨ Features
