@@ -78,7 +78,9 @@ export async function GET(request: NextRequest) {
     const recentForChart = transformedAttempts.slice(0, 10).map((attempt) => ({
       date: new Date(attempt.date).toLocaleDateString('en-US', { 
         month: 'short', 
-        day: 'numeric' 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
       }),
       score: attempt.score,
       type: attempt.type
