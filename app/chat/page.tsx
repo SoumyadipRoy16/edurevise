@@ -36,6 +36,8 @@ export default function ChatPage() {
   const [draftTitle, setDraftTitle] = useState<string>("")
   const [isChatsLoading, setIsChatsLoading] = useState(true)
   const [isVideosLoading, setIsVideosLoading] = useState(false)
+  const [isInitialLoading, setIsInitialLoading] = useState(true)
+  const [hasAutoSelected, setHasAutoSelected] = useState(false)
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null)
   const [showLeft, setShowLeft] = useState(false)
@@ -51,13 +53,36 @@ export default function ChatPage() {
     if (saved) setSelectedPdfId(saved as any)
   }, [])
 
+  useEffect(() => {
+    setHasAutoSelected(false)
+    setSelectedChatId(null)
+  }, [selectedPdfId])
+
   // chats list
   const { data: chatsData, mutate: mutateChats } = useSWR(
     selectedPdfId ? `/api/chat?pdfId=${encodeURIComponent(String(selectedPdfId))}` : null,
     fetcher,
     {
-      onSuccess: () => setIsChatsLoading(false),
-      onError: () => setIsChatsLoading(false),
+      onSuccess: (data) => {
+        setIsChatsLoading(false)
+        setIsInitialLoading(false)
+        
+        // Auto-select the most recent chat only once on initial load
+        if (!hasAutoSelected && data?.chats?.length > 0) {
+          const sortedChats = [...data.chats].sort((a, b) => 
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          )
+          const mostRecentChat = sortedChats[0]
+          if (mostRecentChat && !selectedChatId) {
+            setSelectedChatId(mostRecentChat.id)
+            setHasAutoSelected(true)
+          }
+        }
+      },
+      onError: () => {
+        setIsChatsLoading(false)
+        setIsInitialLoading(false)
+      },
       revalidateOnFocus: false
     }
   );
@@ -440,12 +465,21 @@ export default function ChatPage() {
                 scrollbarGutter: 'stable'
               }}
             >
-              {!messages && !selectedChatId ? (
-                // Initial loading state
+              {isInitialLoading ? (
                 <div className="space-y-6">
                   <MessageSkeleton />
                   <MessageSkeleton />
                   <MessageSkeleton />
+                  <MessageSkeleton />
+                </div>
+              ) : !messages && !selectedChatId ? (
+                <div className="flex items-center justify-center h-full">
+                  <div className="text-center">
+                    <div className="mx-auto mb-4 h-12 w-12 rounded-full bg-muted/50 flex items-center justify-center">
+                      <Send className="h-6 w-6 text-muted-foreground" />
+                    </div>
+                    <p className="text-sm text-muted-foreground">Select a chat or start a new conversation</p>
+                  </div>
                 </div>
               ) : (
                 <AnimatePresence initial={false}>
@@ -515,7 +549,7 @@ export default function ChatPage() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   rows={1}
-                  placeholder="Message Gemini 2.0 Flash…"
+                  placeholder="Send a message…"
                   className="flex-1 resize-none rounded-xl bg-muted/40 px-3 py-2 ring-1 ring-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
@@ -553,7 +587,7 @@ export default function ChatPage() {
                   <Send className="h-4 w-4" />
                 </button>
               </div>
-              <div className="mt-2 text-[10px] text-muted-foreground">Model: Gemini 2.0 Flash</div>
+              <div className="mt-2 text-[10px] text-muted-foreground">Model: Gemini 2.5 Pro</div>
             </div>
           </section>
 
