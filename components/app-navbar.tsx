@@ -21,7 +21,7 @@ export function AppNavbar({ className }: { className?: string }) {
           {/* Left: Logo (no text) */}
           <Link href="/dashboard" className="flex items-center h-full pl-3" aria-label="Home">
             <Image
-              src="/edurevise-mark.jpg"
+              src="/edurevise.png"
               alt="Edurevise mark"
               width={40}
               height={40}
