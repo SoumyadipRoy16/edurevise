@@ -137,10 +137,21 @@ Large Language Models were aggressively used to accelerate development, as per t
 
 ## 📸 Screenshots & Demos
 
-1. **`main-dashboard.png`**: A view of the main application dashboard showing the PDF selector and recent activity.
-2. **`quiz-interface.png`**: The quiz generation and taking interface, showing a generated MCQ and the explanation panel.
-3. **`chat-with-citations.png`**: The chat UI in action, demonstrating a RAG response that cites a specific page number and text snippet from the PDF.
-4. **`progress-dashboard.png`**: The progress tracking dashboard, visualizing user strengths and weaknesses.
+### Main Dashboard
+![Main Dashboard](/public/screenshots/main-dashboard.png)
+A view of the main application dashboard showing the PDF selector and recent activity.
+
+### Quiz Interface  
+![Quiz Interface](/public/screenshots/quiz-interface.png)
+The quiz generation and taking interface, showing a generated MCQ and the explanation panel.
+
+### Chat with Citations
+![Chat Interface](/public/screenshots/chat-with-citations.png)
+The chat UI in action, demonstrating a RAG response that cites a specific page number and text snippet from the PDF.
+
+### Progress Dashboard
+![Progress Dashboard](/public/screenshots/progress-dashboard.png)
+The progress tracking dashboard, visualizing user strengths and weaknesses.
 
 > **Tip:** You can use tools like Awesome Screenshot to capture and annotate your screenshots clearly.
 
