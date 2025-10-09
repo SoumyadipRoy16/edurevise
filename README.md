@@ -44,11 +44,11 @@ cd edurevise
 ### 2. Install Dependencies
 
 ```bash
-npm install
+npm install --legacy-peer-deps
 # or
-yarn install
+yarn install --legacy-peer-deps
 # or
-pnpm install
+pnpm install --legacy-peer-deps
 ```
 
 ### 3. Environment Configuration
