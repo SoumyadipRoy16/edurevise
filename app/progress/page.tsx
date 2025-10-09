@@ -52,12 +52,15 @@ export default function ProgressPage() {
     if (!filteredAttempts || filteredAttempts.length === 0) return []
     
     return filteredAttempts.map((a) => ({
-      date: new Date(a.date).toLocaleDateString('en-US', { 
+      date: new Date(a.date).toLocaleString('en-US', { 
         month: 'short', 
-        day: 'numeric' 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
       }),
+      timestamp: new Date(a.date).getTime(),
       score: a.score,
-    }))
+    })).sort((a, b) => a.timestamp - b.timestamp)
   }, [filteredAttempts])
 
   if (isLoading) {
@@ -65,7 +68,62 @@ export default function ProgressPage() {
       <div className="min-h-dvh bg-[radial-gradient(60%_60%_at_50%_0%,hsl(var(--primary)/0.08),transparent)]">
         <AppNavbar />
         <main className="mx-auto w-full max-w-[1200px] px-4 py-6 md:py-10 mt-[40px]">
-          <div className="text-center text-muted-foreground">Loading progress data...</div>
+          {/* Stats Loading Shimmer */}
+          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="rounded-2xl bg-background/60 backdrop-blur ring-1 ring-border p-4 shadow-sm">
+                <div className="animate-pulse">
+                  <div className="h-4 bg-muted rounded w-1/2 mb-2"></div>
+                  <div className="h-8 bg-muted rounded w-3/4 mt-2"></div>
+                  <div className="ml-auto w-10 h-10 bg-muted rounded-lg mt-2"></div>
+                </div>
+              </div>
+            ))}
+          </section>
+
+          {/* Chart Loading Shimmer */}
+          <section className="mt-6 rounded-2xl bg-background/60 backdrop-blur ring-1 ring-border p-4 shadow-sm">
+            <div className="mb-4 flex items-center justify-between">
+              <div className="h-6 bg-muted rounded w-1/4 animate-pulse"></div>
+              <div className="flex gap-2">
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="h-8 bg-muted rounded-full w-16 animate-pulse"></div>
+                ))}
+              </div>
+            </div>
+            <div className="h-64 flex items-center justify-center">
+              <div className="animate-pulse text-muted-foreground">Loading chart data...</div>
+            </div>
+          </section>
+
+          {/* Strengths/Weaknesses Loading Shimmer */}
+          <section className="mt-6 grid gap-4 md:grid-cols-2">
+            {[...Array(2)].map((_, i) => (
+              <div key={i} className="rounded-2xl bg-background/60 backdrop-blur ring-1 ring-border p-4 shadow-sm">
+                <div className="h-6 bg-muted rounded w-1/3 mb-3 animate-pulse"></div>
+                <div className="space-y-2">
+                  {[...Array(3)].map((_, j) => (
+                    <div key={j} className="h-12 bg-muted rounded-lg animate-pulse"></div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </section>
+
+          {/* Table Loading Shimmer */}
+          <section className="mt-6 rounded-2xl bg-background/60 backdrop-blur ring-1 ring-border p-4 shadow-sm">
+            <div className="h-6 bg-muted rounded w-1/4 mb-3 animate-pulse"></div>
+            <div className="space-y-3">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="flex gap-4">
+                  <div className="h-4 bg-muted rounded flex-1 animate-pulse"></div>
+                  <div className="h-4 bg-muted rounded flex-1 animate-pulse"></div>
+                  <div className="h-4 bg-muted rounded flex-1 animate-pulse"></div>
+                  <div className="h-4 bg-muted rounded flex-1 animate-pulse"></div>
+                </div>
+              ))}
+            </div>
+          </section>
         </main>
       </div>
     )
@@ -143,14 +201,19 @@ export default function ProgressPage() {
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData}>
                   <defs>
+                    <linearGradient id="scoreGradient" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#ef4444" />
+                      <stop offset="50%" stopColor="#eab308" />
+                      <stop offset="100%" stopColor="#22c55e" />
+                    </linearGradient>
                     <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.5} />
-                      <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                      <stop offset="5%" stopColor="url(#scoreGradient)" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="url(#scoreGradient)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                  <XAxis dataKey="date" tickLine={false} axisLine={false} />
-                  <YAxis domain={[0, 100]} tickLine={false} axisLine={false} />
+                  <XAxis dataKey="date" tickLine={false} axisLine={true} tick={false}/>
+                  <YAxis domain={[0, 100]} tickLine={false} axisLine={true} />
                   <Tooltip 
                     contentStyle={{
                       backgroundColor: 'hsl(var(--background))',
@@ -161,9 +224,11 @@ export default function ProgressPage() {
                   <Area 
                     type="monotone" 
                     dataKey="score" 
-                    stroke="hsl(var(--primary))" 
+                    stroke="url(#scoreGradient)" 
                     fill="url(#g1)" 
-                    strokeWidth={2} 
+                    strokeWidth={3} 
+                    dot={{ r: 4, fill: "url(#scoreGradient)", strokeWidth: 2, stroke: '#fff' }}
+                    activeDot={{ r: 6, fill: "url(#scoreGradient)", strokeWidth: 2, stroke: '#fff' }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
