@@ -3,10 +3,6 @@
 Generate quizzes, chat with an AI tutor, track progress, and get video recommendations — all in one place.</p>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/accffc0a-394f-4f54-a526-d6e3e45ee2d6" height="160" alt="EduRevise AI Logo" />
-</p>
-
-<p align="center">
   <!-- Tech Stacks -->
   <img src="https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js" />
   <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
@@ -19,6 +15,11 @@ Generate quizzes, chat with an AI tutor, track progress, and get video recommend
 </p>
 
 ---
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/accffc0a-394f-4f54-a526-d6e3e45ee2d6" height="160" alt="EduRevise AI Logo" />
+</p>
+
 
 ## ✨ Features
 
