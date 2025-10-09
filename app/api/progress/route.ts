@@ -27,54 +27,81 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // Get overall progress
+    // Get overall progress - fetch ALL attempts
     const allAttempts = await quizAttempts
       .find({})
       .sort({ submittedAt: -1 })
-      .limit(20)
       .toArray();
 
-    const allProgress = await userProgress.find({}).toArray();
+    console.log(`Found ${allAttempts.length} total attempts`);
 
     // Calculate statistics
     const totalAttempts = allAttempts.length;
     const averageScore =
       totalAttempts > 0
-        ? allAttempts.reduce((sum, a) => sum + a.score, 0) / totalAttempts
+        ? Math.round(allAttempts.reduce((sum, a) => sum + (a.score || 0), 0) / totalAttempts)
         : 0;
 
-    // Identify strengths and weaknesses
-    const topicPerformance: any = {};
+    // Identify strengths and weaknesses based on question types
+    const topicPerformance: Record<string, { total: number; sum: number }> = {};
     
     for (const attempt of allAttempts) {
-      const type = attempt.questionType;
+      const type = attempt.questionType || 'Unknown';
       if (!topicPerformance[type]) {
         topicPerformance[type] = { total: 0, sum: 0 };
       }
       topicPerformance[type].total++;
-      topicPerformance[type].sum += attempt.score;
+      topicPerformance[type].sum += attempt.score || 0;
     }
 
-    const strengths = [];
-    const weaknesses = [];
+    const strengths: { topic: string; score: number }[] = [];
+    const weaknesses: { topic: string; score: number }[] = [];
 
     for (const [type, data] of Object.entries(topicPerformance)) {
-      const avg = (data as any).sum / (data as any).total;
+      const avg = data.sum / data.total;
       if (avg >= 70) {
-        strengths.push({ topic: type.toUpperCase(), score: avg.toFixed(1) });
+        strengths.push({ topic: type, score: Math.round(avg) });
       } else if (avg < 50) {
-        weaknesses.push({ topic: type.toUpperCase(), score: avg.toFixed(1) });
+        weaknesses.push({ topic: type, score: Math.round(avg) });
       }
     }
 
-    return NextResponse.json({
-      totalAttempts,
-      averageScore: averageScore.toFixed(1),
+    // Transform attempts to match frontend expectations
+    const transformedAttempts = allAttempts.map((attempt) => ({
+      id: attempt._id.toString(),
+      date: attempt.submittedAt?.toISOString() || new Date().toISOString(),
+      type: (attempt.questionType || 'MCQ') as 'MCQ' | 'SAQ' | 'LAQ',
+      score: attempt.score || 0,
+    }));
+
+    // Transform recent attempts for dashboard chart
+    const recentForChart = transformedAttempts.slice(0, 10).map((attempt) => ({
+      date: new Date(attempt.date).toLocaleDateString('en-US', { 
+        month: 'short', 
+        day: 'numeric' 
+      }),
+      score: attempt.score,
+      type: attempt.type
+    }));
+
+    const response = {
+      totalQuizzes: totalAttempts,
+      avgScore: averageScore,
       strengths,
       weaknesses,
-      recentAttempts: allAttempts.slice(0, 10),
-      allProgress,
+      attempts: transformedAttempts,
+      recent: recentForChart, // Add this for dashboard
+    };
+
+    console.log('Sending response:', {
+      totalQuizzes: response.totalQuizzes,
+      avgScore: response.avgScore,
+      attemptsCount: response.attempts.length,
+      recentCount: response.recent.length
     });
+
+    return NextResponse.json(response);
+    
   } catch (error: any) {
     console.error('Progress fetch error:', error);
     return NextResponse.json({ error: error.message }, { status: 500 });

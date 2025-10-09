@@ -1,13 +1,12 @@
 "use client"
 
 import type React from "react"
-
+import { useMemo, useState } from "react"
 import useSWR from "swr"
+import Link from "next/link"
 import { AppNavbar } from "@/components/app-navbar"
 import { TrendingUp, Target, ThumbsUp, ThumbsDown, Filter } from "lucide-react"
 import { ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, Area, AreaChart } from "recharts"
-import { useMemo, useState } from "react"
-import Link from "next/link"
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json())
 
@@ -16,8 +15,6 @@ type Attempt = {
   date: string // ISO
   type: "MCQ" | "SAQ" | "LAQ"
   score: number
-  strengths?: { topic: string; score: number }[]
-  weaknesses?: { topic: string; score: number }[]
 }
 
 type ProgressResponse = {
@@ -29,8 +26,21 @@ type ProgressResponse = {
 }
 
 export default function ProgressPage() {
-  const { data } = useSWR<ProgressResponse>("/api/progress", fetcher)
+  const { data, error, isLoading } = useSWR<ProgressResponse>("/api/progress", fetcher, {
+    refreshInterval: 5000, // Refresh every 5 seconds
+  })
+  
   const [filter, setFilter] = useState<"All" | "MCQ" | "SAQ" | "LAQ">("All")
+
+  // Log data for debugging
+  useMemo(() => {
+    if (data) {
+      console.log('Progress data:', data);
+    }
+    if (error) {
+      console.error('Progress error:', error);
+    }
+  }, [data, error]);
 
   const filteredAttempts = useMemo(() => {
     if (!data?.attempts) return []
@@ -38,14 +48,39 @@ export default function ProgressPage() {
     return data.attempts.filter((a) => a.type === filter)
   }, [data, filter])
 
-  const chartData = useMemo(
-    () =>
-      (filteredAttempts || []).map((a) => ({
-        date: new Date(a.date).toLocaleDateString(),
-        score: a.score,
-      })),
-    [filteredAttempts],
-  )
+  const chartData = useMemo(() => {
+    if (!filteredAttempts || filteredAttempts.length === 0) return []
+    
+    return filteredAttempts.map((a) => ({
+      date: new Date(a.date).toLocaleDateString('en-US', { 
+        month: 'short', 
+        day: 'numeric' 
+      }),
+      score: a.score,
+    }))
+  }, [filteredAttempts])
+
+  if (isLoading) {
+    return (
+      <div className="min-h-dvh bg-[radial-gradient(60%_60%_at_50%_0%,hsl(var(--primary)/0.08),transparent)]">
+        <AppNavbar />
+        <main className="mx-auto w-full max-w-[1200px] px-4 py-6 md:py-10 mt-[40px]">
+          <div className="text-center text-muted-foreground">Loading progress data...</div>
+        </main>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-dvh bg-[radial-gradient(60%_60%_at_50%_0%,hsl(var(--primary)/0.08),transparent)]">
+        <AppNavbar />
+        <main className="mx-auto w-full max-w-[1200px] px-4 py-6 md:py-10 mt-[40px]">
+          <div className="text-center text-destructive">Error loading progress data</div>
+        </main>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-dvh bg-[radial-gradient(60%_60%_at_50%_0%,hsl(var(--primary)/0.08),transparent)]">
@@ -62,7 +97,7 @@ export default function ProgressPage() {
           />
           <StatCard
             title="Average Score"
-            value={data?.avgScore != null ? `${data?.avgScore}%` : "—"}
+            value={data?.avgScore != null ? `${data.avgScore}%` : "—"}
             icon={<Target className="h-5 w-5" />}
             gradient="from-emerald-500 to-lime-500"
           />
@@ -102,23 +137,42 @@ export default function ProgressPage() {
               ))}
             </div>
           </div>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData}>
-                <defs>
-                  <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.5} />
-                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                <XAxis dataKey="date" tickLine={false} axisLine={false} />
-                <YAxis domain={[0, 100]} tickLine={false} axisLine={false} />
-                <Tooltip />
-                <Area type="monotone" dataKey="score" stroke="hsl(var(--primary))" fill="url(#g1)" strokeWidth={2} />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+          
+          {chartData && chartData.length > 0 ? (
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={chartData}>
+                  <defs>
+                    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.5} />
+                      <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                  <XAxis dataKey="date" tickLine={false} axisLine={false} />
+                  <YAxis domain={[0, 100]} tickLine={false} axisLine={false} />
+                  <Tooltip 
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--background))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px'
+                    }}
+                  />
+                  <Area 
+                    type="monotone" 
+                    dataKey="score" 
+                    stroke="hsl(var(--primary))" 
+                    fill="url(#g1)" 
+                    strokeWidth={2} 
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <div className="h-64 flex items-center justify-center text-sm text-muted-foreground">
+              No quiz data available. Take a quiz to see your progress!
+            </div>
+          )}
         </section>
 
         {/* Strengths / Weaknesses */}
@@ -126,32 +180,48 @@ export default function ProgressPage() {
           <div className="rounded-2xl bg-background/60 backdrop-blur ring-1 ring-border p-4 shadow-sm">
             <h3 className="font-medium mb-3">Strengths</h3>
             <div className="grid gap-2">
-              {(data?.strengths || []).map((s) => (
-                <div
-                  key={s.topic}
-                  className="rounded-lg bg-emerald-500/10 ring-1 ring-emerald-500/40 p-3 flex items-center justify-between"
-                >
-                  <span className="text-sm">{s.topic}</span>
-                  <span className="text-sm font-medium">{s.score}%</span>
-                </div>
-              ))}
-              {!data?.strengths?.length && <p className="text-sm text-muted-foreground">No data.</p>}
+              {data?.strengths && data.strengths.length > 0 ? (
+                data.strengths.map((s) => (
+                  <div
+                    key={s.topic}
+                    className="rounded-lg bg-emerald-500/10 ring-1 ring-emerald-500/40 p-3 flex items-center justify-between"
+                  >
+                    <span className="text-sm font-medium">{s.topic}</span>
+                    <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                      {s.score}%
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Complete quizzes to identify your strengths!
+                </p>
+              )}
             </div>
           </div>
 
           <div className="rounded-2xl bg-background/60 backdrop-blur ring-1 ring-border p-4 shadow-sm">
             <h3 className="font-medium mb-3">Weaknesses</h3>
             <div className="grid gap-2">
-              {(data?.weaknesses || []).map((s) => (
-                <div
-                  key={s.topic}
-                  className="rounded-lg bg-rose-500/10 ring-1 ring-rose-500/40 p-3 flex items-center justify-between"
-                >
-                  <span className="text-sm">{s.topic}</span>
-                  <span className="text-sm font-medium">{s.score}%</span>
-                </div>
-              ))}
-              {!data?.weaknesses?.length && <p className="text-sm text-muted-foreground">No data.</p>}
+              {data?.weaknesses && data.weaknesses.length > 0 ? (
+                data.weaknesses.map((s) => (
+                  <div
+                    key={s.topic}
+                    className="rounded-lg bg-rose-500/10 ring-1 ring-rose-500/40 p-3 flex items-center justify-between"
+                  >
+                    <span className="text-sm font-medium">{s.topic}</span>
+                    <span className="text-sm font-semibold text-rose-600 dark:text-rose-400">
+                      {s.score}%
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  {data?.strengths && data.strengths.length > 0 
+                    ? "Great job! No weaknesses found." 
+                    : "Complete quizzes to identify areas for improvement."}
+                </p>
+              )}
             </div>
           </div>
         </section>
@@ -166,26 +236,53 @@ export default function ProgressPage() {
                   <th className="text-left py-2 pr-4">Date</th>
                   <th className="text-left py-2 pr-4">Type</th>
                   <th className="text-left py-2 pr-4">Score</th>
-                  <th className="text-left py-2">Action</th>
+                  <th className="text-left py-2">Status</th>
                 </tr>
               </thead>
               <tbody>
-                {(data?.attempts || []).slice(0, 10).map((a) => (
-                  <tr key={a.id} className="border-b border-border/60 last:border-0">
-                    <td className="py-2 pr-4">{new Date(a.date).toLocaleString()}</td>
-                    <td className="py-2 pr-4">{a.type}</td>
-                    <td className="py-2 pr-4">{a.score}%</td>
-                    <td className="py-2">
-                      <Link href={`/progress?id=${a.id}`} className="text-primary hover:underline">
-                        View details
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-                {!data?.attempts?.length && (
+                {data?.attempts && data.attempts.length > 0 ? (
+                  data.attempts.slice(0, 10).map((a) => (
+                    <tr key={a.id} className="border-b border-border/60 last:border-0">
+                      <td className="py-3 pr-4">
+                        {new Date(a.date).toLocaleString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}
+                      </td>
+                      <td className="py-3 pr-4">
+                        <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-1 text-xs font-medium">
+                          {a.type}
+                        </span>
+                      </td>
+                      <td className="py-3 pr-4">
+                        <span className={[
+                          "font-semibold",
+                          a.score >= 70 ? "text-emerald-600 dark:text-emerald-400" :
+                          a.score >= 50 ? "text-yellow-600 dark:text-yellow-400" :
+                          "text-rose-600 dark:text-rose-400"
+                        ].join(" ")}>
+                          {a.score}%
+                        </span>
+                      </td>
+                      <td className="py-3">
+                        <span className={[
+                          "inline-flex items-center rounded-full px-2 py-1 text-xs font-medium",
+                          a.score >= 70 ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" :
+                          a.score >= 50 ? "bg-yellow-500/10 text-yellow-700 dark:text-yellow-300" :
+                          "bg-rose-500/10 text-rose-700 dark:text-rose-300"
+                        ].join(" ")}>
+                          {a.score >= 70 ? "Excellent" : a.score >= 50 ? "Good" : "Needs Work"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
                   <tr>
-                    <td className="py-3 text-sm text-muted-foreground" colSpan={4}>
-                      No attempts found.
+                    <td className="py-6 text-center text-sm text-muted-foreground" colSpan={4}>
+                      No quiz attempts yet. <Link href="/quiz" className="text-primary hover:underline">Take your first quiz!</Link>
                     </td>
                   </tr>
                 )}
@@ -207,7 +304,7 @@ function StatCard({
   title: string
   value: string | number
   icon: React.ReactNode
-  gradient: string // tailwind from-... to-...
+  gradient: string
 }) {
   return (
     <div className="relative overflow-hidden rounded-2xl bg-background/60 backdrop-blur ring-1 ring-border p-4 shadow-sm">
