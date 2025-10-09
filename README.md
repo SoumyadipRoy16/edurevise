@@ -17,7 +17,7 @@ Generate quizzes, chat with an AI tutor, track progress, and get video recommend
 ---
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/accffc0a-394f-4f54-a526-d6e3e45ee2d6" height="160" alt="EduRevise AI Logo" />
+  <img src="https://github.com/user-attachments/assets/accffc0a-394f-4f54-a526-d6e3e45ee2d6" alt="EduRevise AI Logo" />
 </p>
 
 
