@@ -25,7 +25,7 @@ export default function LoginPage() {
 
         <div className="mt-6 space-y-3">
           <button
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 bg-primary text-primary-foreground hover:opacity-90 transition shadow"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 bg-primary text-primary-foreground hover:opacity-90 transition shadow cursor-pointer"
             onClick={handleGuest}
           >
             <User className="w-4 h-4" />

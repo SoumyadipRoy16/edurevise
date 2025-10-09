@@ -169,7 +169,7 @@ export async function GET(request: NextRequest) {
         // Transform chats to include required fields
         const transformedChats = chats.map((chat: any) => ({
           id: chat._id.toString(),
-          title: chat.messages?.[0]?.content?.slice(0, 50) || 'Untitled Chat',
+          title: chat.title || chat.messages?.[0]?.content?.slice(0, 50) || 'Untitled Chat', // Use stored title first
           firstMessagePreview: chat.messages?.[0]?.content?.slice(0, 100),
           createdAt: chat.createdAt?.toISOString() || new Date().toISOString(),
         }));
@@ -190,7 +190,7 @@ export async function GET(request: NextRequest) {
         // Transform chats to include required fields
         const transformedChats = chats.map((chat: any) => ({
           id: chat._id.toString(),
-          title: chat.messages?.[0]?.content?.slice(0, 50) || 'Untitled Chat',
+          title: chat.title || chat.messages?.[0]?.content?.slice(0, 50) || 'Untitled Chat', // Use stored title first
           firstMessagePreview: chat.messages?.[0]?.content?.slice(0, 100),
           createdAt: chat.createdAt?.toISOString() || new Date().toISOString(),
         }));
@@ -208,7 +208,7 @@ export async function GET(request: NextRequest) {
     
     const transformedChats = allChats.map((chat: any) => ({
       id: chat._id.toString(),
-      title: chat.messages?.[0]?.content?.slice(0, 50) || 'Untitled Chat',
+      title: chat.title || chat.messages?.[0]?.content?.slice(0, 50) || 'Untitled Chat', // Use stored title first
       firstMessagePreview: chat.messages?.[0]?.content?.slice(0, 100),
       createdAt: chat.createdAt?.toISOString() || new Date().toISOString(),
     }));
@@ -235,7 +235,12 @@ export async function PATCH(request: NextRequest) {
     
     await chatHistory.updateOne(
       { _id: new ObjectId(chatId) },
-      { $set: { title, updatedAt: new Date() } }
+      { 
+        $set: { 
+          title, 
+          updatedAt: new Date() 
+        } 
+      }
     );
 
     return NextResponse.json({ success: true });

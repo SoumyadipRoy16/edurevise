@@ -11,6 +11,7 @@ interface ThumbnailButtonProps {
   thumbnailUrl?: string
   title?: string
   className?: string
+  onClick?: () => void
 }
 
 const DEFAULT_VIDEO_FALLBACK_URL = "https://me7aitdbxq.ufs.sh/f/2wsMIGDMQRdYqvMy4kaWD2STgaJv9iAfGNzF5E06KYRULuoj"
